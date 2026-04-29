@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stack vs Queue — Learn with Real-Life Visuals</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,800;1,9..144,300;1,9..144,600&family=DM+Mono:ital,wght@0,400;0,500;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ── VARIABLES ── */
+:root {
+  --bg: #faf7f2;
+  --bg2: #f2ede4;
+  --card: #ffffff;
+  --navy: #1a2744;
+  --navy2: #243358;
+  --cream: #faf7f2;
+  --amber: #e07b2e;
+  --amber2: #f5a048;
+  --teal: #2a8a7e;
+  --teal2: #3db8aa;
+  --rose: #c94f5b;
+  --rose2: #e06b78;
+  --gold: #c9a227;
+  --text: #1a2744;
+  --text2: #4a5570;
+  --text3: #8a94aa;
+  --border: rgba(26,39,68,0.1);
+  --border2: rgba(26,39,68,0.18);
+  --shadow: 0 4px 24px rgba(26,39,68,0.08);
+  --shadow2: 0 8px 40px rgba(26,39,68,0.14);
+  --plate-colors: #e8d5b0,#ddc99a,#d4bc88,#cbb076,#c2a464;
+  --speed: 1;
+}
+[data-theme="dark"] {
+  --bg: #0f1420;
+  --bg2: #141b2d;
+  --card: #1a2236;
+  --navy: #e8eeff;
+  --navy2: #c8d4f0;
+  --cream: #1a2236;
+  --text: #e8eeff;
+  --text2: #98a8c8;
+  --text3: #5a6888;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.13);
+  --shadow: 0 4px 24px rgba(0,0,0,0.3);
+  --shadow2: 0 8px 40px rgba(0,0,0,0.45);
+}
+
+/* ── RESET ── */
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;font-size:16px;}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);line-height:1.6;overflow-x:hidden;transition:background .4s,color .4s;}
+a{color:inherit;text-decoration:none;}
+img{max-width:100%;}
+button{font-family:inherit;cursor:pointer;}
+
+/* ── TYPOGRAPHY ── */
+.display{font-family:'Fraunces',serif;font-weight:800;line-height:1.05;letter-spacing:-0.02em;}
+.serif{font-family:'Fraunces',serif;}
+.mono{font-family:'DM Mono',monospace;}
+
+/* ── GRAIN ── */
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;background:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");opacity:.5;mix-blend-mode:multiply;}
+
+/* ── MAIN NAV ── */
+#topnav{position:fixed;top:0;left:0;right:0;z-index:200;background:var(--bg);border-bottom:1px solid var(--border);transition:background .4s;}
+.nav-inner{max-width:1100px;margin:0 auto;padding:.7rem 1.5rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;}
+.nav-logo{font-family:'Fraunces',serif;font-size:1.1rem;font-weight:800;color:var(--navy);}
+.nav-logo span{color:var(--amber);}
+.nav-links{display:flex;gap:.2rem;flex-wrap:wrap;}
+.nav-link{padding:.3rem .7rem;border-radius:8px;font-size:.78rem;font-weight:500;color:var(--text2);transition:all .2s;}
+.nav-link:hover,.nav-link.active{background:var(--bg2);color:var(--text);}
+.nav-actions{display:flex;gap:.4rem;align-items:center;}
+.icon-btn{width:34px;height:34px;border-radius:10px;border:1px solid var(--border2);background:var(--card);display:flex;align-items:center;justify-content:center;font-size:.9rem;color:var(--text2);transition:all .2s;cursor:pointer;}
+.icon-btn:hover{border-color:var(--amber);color:var(--amber);}
+
+/* ── CONTENT WRAPPER ── */
+main{position:relative;z-index:1;padding-top:56px;}
+
+/* ── SECTION BASE ── */
+.section{padding:clamp(4rem,8vw,7rem) 1.5rem;}
+.container{max-width:1100px;margin:0 auto;}
+.section-tag{display:inline-flex;align-items:center;gap:.4rem;padding:.25rem .7rem;border-radius:50px;border:1px solid var(--border2);background:var(--bg2);font-size:.7rem;font-weight:600;color:var(--text3);letter-spacing:.08em;text-transform:uppercase;margin-bottom:1rem;}
+.section-title{font-family:'Fraunces',serif;font-size:clamp(2rem,5vw,3.2rem);font-weight:800;color:var(--text);line-height:1.1;margin-bottom:.6rem;}
+.section-sub{font-size:.95rem;color:var(--text2);max-width:520px;line-height:1.7;}
+
+/* ═══════════════════════════════
+   LANDING
+═══════════════════════════════ */
+#landing{min-height:100vh;display:flex;align-items:center;background:var(--bg);position:relative;overflow:hidden;padding-top:0;}
+.landing-bg{position:absolute;inset:0;pointer-events:none;overflow:hidden;}
+.landing-blob{position:absolute;border-radius:50%;filter:blur(80px);opacity:.25;}
+.landing-blob.b1{width:500px;height:500px;background:radial-gradient(var(--amber2),transparent 70%);top:-100px;right:-100px;animation:blobFloat1 12s ease-in-out infinite;}
+.landing-blob.b2{width:400px;height:400px;background:radial-gradient(var(--teal2),transparent 70%);bottom:-80px;left:-80px;animation:blobFloat2 15s ease-in-out infinite;}
+@keyframes blobFloat1{0%,100%{transform:translate(0,0)}50%{transform:translate(-30px,40px)}}
+@keyframes blobFloat2{0%,100%{transform:translate(0,0)}50%{transform:translate(30px,-25px)}}
+
+.landing-inner{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:8rem 1.5rem 4rem;display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center;}
+.landing-text .tag{display:inline-block;padding:.3rem .8rem;border-radius:50px;background:rgba(224,123,46,.12);border:1px solid rgba(224,123,46,.3);font-size:.72rem;font-weight:600;color:var(--amber);letter-spacing:.1em;text-transform:uppercase;margin-bottom:1.2rem;}
+.landing-title{font-family:'Fraunces',serif;font-size:clamp(2.4rem,5vw,4rem);font-weight:800;line-height:1.05;color:var(--text);margin-bottom:1rem;}
+.landing-title em{font-style:italic;color:var(--amber);}
+.landing-body{font-size:.98rem;color:var(--text2);line-height:1.75;margin-bottom:2rem;max-width:440px;}
+.landing-actions{display:flex;gap:.8rem;flex-wrap:wrap;}
+.btn{display:inline-flex;align-items:center;gap:.4rem;padding:.7rem 1.6rem;border-radius:12px;font-size:.88rem;font-weight:600;border:none;outline:none;cursor:pointer;transition:all .22s cubic-bezier(.4,0,.2,1);position:relative;overflow:hidden;}
+.btn::after{content:'';position:absolute;inset:0;background:rgba(255,255,255,0);transition:background .18s;border-radius:inherit;}
+.btn:hover::after{background:rgba(255,255,255,.1);}
+.btn:active{transform:scale(.97);}
+.btn-primary{background:var(--amber);color:#fff;box-shadow:0 4px 20px rgba(224,123,46,.35);}
+.btn-primary:hover{background:var(--amber2);box-shadow:0 6px 28px rgba(224,123,46,.5);transform:translateY(-1px);}
+.btn-outline{background:transparent;color:var(--text);border:1px solid var(--border2);}
+.btn-outline:hover{border-color:var(--amber);color:var(--amber);}
+.btn-teal{background:var(--teal);color:#fff;box-shadow:0 4px 20px rgba(42,138,126,.3);}
+.btn-teal:hover{background:var(--teal2);box-shadow:0 6px 28px rgba(42,138,126,.45);transform:translateY(-1px);}
+.btn-rose{background:var(--rose);color:#fff;box-shadow:0 4px 20px rgba(201,79,91,.3);}
+.btn-rose:hover{background:var(--rose2);transform:translateY(-1px);}
+.btn-sm{padding:.45rem 1rem;font-size:.8rem;border-radius:9px;}
+.btn-disabled{opacity:.4;pointer-events:none;}
+
+/* ── LANDING PREVIEW ── */
+.landing-preview{display:flex;flex-direction:column;gap:1.5rem;}
+.preview-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:1.2rem;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:1rem;}
+.preview-label{font-size:.72rem;font-weight:600;color:var(--text3);letter-spacing:.08em;text-transform:uppercase;display:flex;align-items:center;gap:.4rem;}
+/* Mini animated stack preview */
+.mini-stack{display:flex;flex-direction:column-reverse;align-items:center;gap:3px;}
+.mini-plate{height:14px;border-radius:4px;background:linear-gradient(180deg,#e8d5b0,#d4bc88);border:1px solid rgba(0,0,0,.1);transition:all .3s;animation:miniStackIn .4s cubic-bezier(.34,1.56,.64,1) both;}
+@keyframes miniStackIn{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:translateY(0)}}
+/* Mini queue preview */
+.mini-queue{display:flex;align-items:center;gap:6px;padding:.4rem 0;}
+.mini-person{font-size:1.2rem;animation:miniQueueIn .4s cubic-bezier(.34,1.56,.64,1) both;}
+@keyframes miniQueueIn{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:translateX(0)}}
+.mini-arrow{font-size:.8rem;color:var(--text3);}
+
+/* ═══════════════════════════════
+   SPEED CONTROL BAR
+═══════════════════════════════ */
+.speed-bar{display:flex;align-items:center;gap:.6rem;padding:.4rem .8rem;background:var(--bg2);border-radius:10px;border:1px solid var(--border);font-size:.75rem;color:var(--text2);}
+.speed-bar span{font-weight:600;color:var(--text);}
+.speed-range{-webkit-appearance:none;width:80px;height:4px;border-radius:4px;background:var(--border2);outline:none;cursor:pointer;}
+.speed-range::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--amber);cursor:pointer;}
+
+/* ═══════════════════════════════
+   STACK SECTION
+═══════════════════════════════ */
+#stack-section{background:var(--bg2);}
+.viz-layout{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:start;}
+.viz-controls{display:flex;flex-direction:column;gap:1.4rem;}
+.control-group{display:flex;gap:.6rem;flex-wrap:wrap;}
+.stack-stage{display:flex;flex-direction:column;align-items:center;gap:.6rem;}
+.stack-arena{position:relative;width:220px;min-height:320px;display:flex;flex-direction:column-reverse;align-items:center;gap:0;}
+.stack-base{width:200px;height:10px;background:linear-gradient(90deg,var(--amber),var(--gold));border-radius:4px;box-shadow:0 4px 12px rgba(224,123,46,.3);}
+.stack-plate{
+  width:var(--pw,180px);
+  height:38px;
+  border-radius:6px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'DM Mono',monospace;font-size:.78rem;font-weight:500;
+  border:1px solid rgba(0,0,0,.08);
+  box-shadow:0 3px 8px rgba(0,0,0,.1);
+  position:relative;
+  transition:all .3s;
+  transform-origin:center bottom;
+}
+.stack-plate.entering{animation:plateEnter calc(0.4s / var(--speed)) cubic-bezier(.34,1.56,.64,1) both;}
+.stack-plate.leaving{animation:plateLeave calc(0.35s / var(--speed)) cubic-bezier(.4,0,.2,1) both;}
+@keyframes plateEnter{from{opacity:0;transform:translateY(-40px) scale(.9)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes plateLeave{from{opacity:1;transform:translateY(0) scale(1)}to{opacity:0;transform:translateY(-50px) scale(.85)}}
+.plate-shine{position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.4) 0%,transparent 60%);pointer-events:none;}
+.stack-label{font-family:'Fraunces',serif;font-size:1rem;font-style:italic;color:var(--amber);text-align:center;}
+.lifo-badge{display:inline-block;padding:.2rem .7rem;border-radius:50px;background:rgba(224,123,46,.1);border:1px solid rgba(224,123,46,.25);font-size:.7rem;font-weight:600;color:var(--amber);letter-spacing:.06em;}
+.stack-state-display{width:100%;max-width:220px;padding:.7rem;background:var(--card);border:1px solid var(--border);border-radius:12px;font-family:'DM Mono',monospace;font-size:.78rem;color:var(--text2);}
+.stack-state-display strong{color:var(--text);display:block;margin-bottom:.3rem;font-family:'Plus Jakarta Sans',sans-serif;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;}
+.state-tag{display:inline-block;padding:.15rem .45rem;border-radius:6px;background:var(--bg2);border:1px solid var(--border);margin:.1rem .1rem 0 0;}
+.empty-tag{color:var(--text3);font-style:italic;}
+.concept-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:1.4rem;}
+.concept-card h3{font-family:'Fraunces',serif;font-size:1.1rem;font-weight:600;margin-bottom:.6rem;}
+.concept-list{list-style:none;display:flex;flex-direction:column;gap:.4rem;}
+.concept-list li{display:flex;align-items:flex-start;gap:.5rem;font-size:.85rem;color:var(--text2);}
+.concept-list li::before{content:'→';color:var(--amber);font-weight:600;flex-shrink:0;margin-top:.05rem;}
+.code-snippet{background:var(--navy);color:#a8d5c8;font-family:'DM Mono',monospace;font-size:.75rem;padding:.8rem 1rem;border-radius:10px;margin-top:.8rem;line-height:1.7;}
+.code-snippet .kw{color:#f5a048;}.code-snippet .fn{color:#7bc8ff;}.code-snippet .cm{color:#556080;font-style:italic;}
+
+/* ═══════════════════════════════
+   QUEUE SECTION
+═══════════════════════════════ */
+#queue-section{background:var(--bg);}
+.queue-stage{display:flex;flex-direction:column;align-items:center;gap:1rem;padding:1.5rem 0;}
+.queue-track-wrap{overflow-x:auto;padding:.5rem 0;width:100%;}
+.queue-track{display:flex;align-items:center;gap:0;min-height:110px;padding:.5rem 1rem;position:relative;}
+.queue-front-label,.queue-rear-label{font-size:.65rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);text-align:center;flex-shrink:0;}
+.queue-arrow{font-size:1.1rem;color:var(--text3);flex-shrink:0;margin:0 .4rem;}
+.queue-slots{display:flex;gap:6px;align-items:center;min-width:80px;flex-wrap:nowrap;}
+.person-card{
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  width:72px;flex-shrink:0;
+  padding:.5rem .4rem;
+  background:var(--card);border:1px solid var(--border);border-radius:12px;
+  font-size:.68rem;color:var(--text2);text-align:center;
+  box-shadow:var(--shadow);
+  transition:all .3s;
+}
+.person-card.entering{animation:personEnter calc(0.4s / var(--speed)) cubic-bezier(.34,1.56,.64,1) both;}
+.person-card.leaving {animation:personLeave calc(0.35s / var(--speed)) ease both;}
+.person-emoji{font-size:1.8rem;line-height:1;display:block;}
+.person-num{font-family:'DM Mono',monospace;font-size:.7rem;font-weight:500;color:var(--text3);}
+@keyframes personEnter{from{opacity:0;transform:translateX(40px) scale(.8)}to{opacity:1;transform:translateX(0) scale(1)}}
+@keyframes personLeave{from{opacity:1;transform:translateX(0) scale(1)}to{opacity:0;transform:translateX(-40px) scale(.8)}}
+.queue-road{position:absolute;bottom:12px;left:0;right:0;height:3px;background:repeating-linear-gradient(90deg,var(--teal2) 0,var(--teal2) 12px,transparent 12px,transparent 20px);opacity:.3;border-radius:2px;}
+.fifo-badge{display:inline-block;padding:.2rem .7rem;border-radius:50px;background:rgba(42,138,126,.1);border:1px solid rgba(42,138,126,.25);font-size:.7rem;font-weight:600;color:var(--teal);letter-spacing:.06em;}
+.concept-card.teal h3{color:var(--teal);}
+.concept-list.teal li::before{color:var(--teal);}
+
+/* ═══════════════════════════════
+   COMPARISON
+═══════════════════════════════ */
+#comparison{background:var(--navy);}
+#comparison .section-title{color:#fff;}
+#comparison .section-sub{color:rgba(255,255,255,.6);}
+.comp-table{width:100%;border-collapse:separate;border-spacing:0;border-radius:16px;overflow:hidden;box-shadow:var(--shadow2);}
+.comp-table th,.comp-table td{padding:.9rem 1.2rem;font-size:.88rem;text-align:left;border-bottom:1px solid rgba(255,255,255,.06);}
+.comp-table th{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;font-weight:600;background:rgba(255,255,255,.05);color:rgba(255,255,255,.5);}
+.comp-table tr:last-child td{border-bottom:none;}
+.comp-table td.feat{color:rgba(255,255,255,.5);font-size:.82rem;}
+.comp-table td.stack-val{color:#f5a048;font-weight:500;}
+.comp-table td.queue-val{color:var(--teal2);font-weight:500;}
+.comp-table tr{transition:background .2s;}
+.comp-table tbody tr:hover{background:rgba(255,255,255,.04);}
+.badge-lifo,.badge-fifo{display:inline-flex;align-items:center;gap:.3rem;padding:.15rem .6rem;border-radius:50px;font-size:.72rem;font-weight:600;}
+.badge-lifo{background:rgba(245,160,72,.15);border:1px solid rgba(245,160,72,.3);color:#f5a048;}
+.badge-fifo{background:rgba(61,184,170,.15);border:1px solid rgba(61,184,170,.3);color:var(--teal2);}
+.comp-vs{display:flex;gap:1.5rem;margin-bottom:2rem;flex-wrap:wrap;}
+.comp-hero{flex:1;min-width:220px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:20px;padding:1.8rem;text-align:center;}
+.comp-hero .ch-icon{font-size:3.5rem;margin-bottom:.8rem;display:block;}
+.comp-hero h3{font-family:'Fraunces',serif;font-size:1.3rem;color:#fff;margin-bottom:.3rem;}
+.comp-hero p{font-size:.82rem;color:rgba(255,255,255,.5);}
+.comp-hero .ch-tag{margin-top:.8rem;}
+
+/* ═══════════════════════════════
+   QUIZ
+═══════════════════════════════ */
+#quiz-section{background:var(--bg2);}
+.quiz-wrapper{max-width:720px;margin:0 auto;}
+.quiz-progress-wrap{margin-bottom:1.5rem;}
+.quiz-progress-bar{height:6px;background:var(--border2);border-radius:6px;overflow:hidden;margin-bottom:.4rem;}
+.quiz-progress-fill{height:100%;border-radius:6px;background:linear-gradient(90deg,var(--teal),var(--amber));transition:width .5s cubic-bezier(.4,0,.2,1);}
+.quiz-meta{display:flex;justify-content:space-between;font-size:.75rem;color:var(--text3);font-family:'DM Mono',monospace;}
+.quiz-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:clamp(1.2rem,4vw,2rem);box-shadow:var(--shadow);animation:quizIn .35s cubic-bezier(.4,0,.2,1);}
+@keyframes quizIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.quiz-card.correct{border-color:rgba(42,138,126,.5);box-shadow:0 0 0 3px rgba(42,138,126,.12);}
+.quiz-card.wrong{border-color:rgba(201,79,91,.5);box-shadow:0 0 0 3px rgba(201,79,91,.12);animation:quizShake .3s ease;}
+@keyframes quizShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.quiz-qnum{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);margin-bottom:.6rem;font-weight:600;}
+.quiz-question{font-family:'Fraunces',serif;font-size:clamp(1.05rem,3vw,1.3rem);font-weight:600;color:var(--text);line-height:1.4;margin-bottom:1.2rem;}
+.quiz-options{display:flex;flex-direction:column;gap:.55rem;}
+.quiz-option{padding:.8rem 1.1rem;border-radius:12px;border:1px solid var(--border2);background:var(--bg);font-size:.88rem;color:var(--text);cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:.7rem;text-align:left;font-family:inherit;}
+.quiz-option:hover:not(:disabled){border-color:var(--amber);background:rgba(224,123,46,.05);transform:translateX(4px);}
+.quiz-option:disabled{cursor:default;}
+.quiz-option.correct-opt{border-color:var(--teal);background:rgba(42,138,126,.08);color:var(--teal);}
+.quiz-option.wrong-opt{border-color:var(--rose);background:rgba(201,79,91,.08);color:var(--rose);}
+.quiz-option.revealed{border-color:var(--border2);opacity:.5;}
+.opt-letter{width:26px;height:26px;border-radius:8px;background:var(--bg2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-family:'DM Mono',monospace;font-size:.72rem;font-weight:700;flex-shrink:0;transition:all .2s;}
+.quiz-option.correct-opt .opt-letter{background:var(--teal);border-color:var(--teal);color:#fff;}
+.quiz-option.wrong-opt .opt-letter{background:var(--rose);border-color:var(--rose);color:#fff;}
+.quiz-feedback{margin-top:1rem;padding:.8rem 1rem;border-radius:12px;font-size:.85rem;line-height:1.6;display:none;}
+.quiz-feedback.show{display:block;animation:feedIn .3s ease;}
+@keyframes feedIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.quiz-feedback.correct-feed{background:rgba(42,138,126,.08);border:1px solid rgba(42,138,126,.2);color:var(--teal);}
+.quiz-feedback.wrong-feed{background:rgba(201,79,91,.08);border:1px solid rgba(201,79,91,.2);color:var(--rose);}
+.quiz-nav{display:flex;justify-content:flex-end;margin-top:1.2rem;}
+
+/* Quiz result */
+.quiz-result{text-align:center;padding:2rem;background:var(--card);border:1px solid var(--border);border-radius:20px;box-shadow:var(--shadow);}
+.result-emoji{font-size:4rem;margin-bottom:.8rem;display:block;animation:emojiBounce .5s cubic-bezier(.34,1.56,.64,1);}
+@keyframes emojiBounce{from{transform:scale(0)}to{transform:scale(1)}}
+.result-score{font-family:'Fraunces',serif;font-size:clamp(3rem,8vw,5rem);font-weight:800;line-height:1;}
+.result-label{font-size:.8rem;color:var(--text3);letter-spacing:.08em;text-transform:uppercase;margin:.3rem 0 .6rem;}
+.result-grade{font-family:'Fraunces',serif;font-size:1.4rem;font-weight:600;margin-bottom:.4rem;}
+.result-msg{font-size:.88rem;color:var(--text2);max-width:380px;margin:0 auto 1.5rem;line-height:1.6;}
+.result-bars{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-bottom:1.5rem;}
+.result-bar{text-align:center;min-width:80px;}
+.rb-val{font-family:'Fraunces',serif;font-size:1.8rem;font-weight:800;}
+.rb-lbl{font-size:.68rem;color:var(--text3);letter-spacing:.06em;text-transform:uppercase;}
+
+/* ═══════════════════════════════
+   FOOTER
+═══════════════════════════════ */
+footer{background:var(--navy);color:rgba(255,255,255,.6);text-align:center;padding:2rem 1.5rem;font-size:.8rem;}
+footer strong{color:#fff;}
+
+/* ═══════════════════════════════
+   TOAST
+═══════════════════════════════ */
+#toast{position:fixed;bottom:2rem;right:2rem;z-index:300;padding:.6rem 1.2rem;border-radius:12px;font-size:.82rem;font-weight:500;background:var(--navy);color:#fff;box-shadow:var(--shadow2);opacity:0;transform:translateY(12px);transition:all .3s;pointer-events:none;max-width:280px;}
+#toast.show{opacity:1;transform:translateY(0);}
+
+/* ═══════════════════════════════
+   RESPONSIVE
+═══════════════════════════════ */
+@media(max-width:900px){.landing-inner{grid-template-columns:1fr;gap:2.5rem;}.landing-preview{display:grid;grid-template-columns:1fr 1fr;}.viz-layout{grid-template-columns:1fr;}}
+@media(max-width:640px){.nav-links{display:none;}.landing-title{font-size:2rem;}.comp-vs{flex-direction:column;}.landing-preview{grid-template-columns:1fr;}}
+
+/* ── CONFETTI ── */
+.cf-piece{position:fixed;width:8px;height:8px;top:-10px;pointer-events:none;z-index:9999;border-radius:2px;animation:cfFall linear forwards;}
+@keyframes cfFall{to{transform:translateY(110vh) rotate(720deg);opacity:0;}}
+</style>
+</head>
+<body>
+
+<!-- ── TOAST ── -->
+<div id="toast"></div>
+
+<!-- ══════════════ NAV ══════════════ -->
+<nav id="topnav">
+  <div class="nav-inner">
+    <div class="nav-logo">Stack<span>&</span>Queue</div>
+    <div class="nav-links">
+      <a class="nav-link" href="#stack-section">Stack</a>
+      <a class="nav-link" href="#queue-section">Queue</a>
+      <a class="nav-link" href="#comparison">Compare</a>
+      <a class="nav-link" href="#quiz-section">Quiz</a>
+    </div>
+    <div class="nav-actions">
+      <div class="speed-bar">
+        <span>Speed</span>
+        <input class="speed-range" type="range" min="0.5" max="3" step="0.5" value="1" oninput="setSpeed(this.value)">
+        <span id="speed-label">1×</span>
+      </div>
+      <button class="icon-btn" id="sound-btn" title="Sound" onclick="toggleSound()">🔊</button>
+      <button class="icon-btn" id="theme-btn" title="Theme" onclick="toggleTheme()">🌙</button>
+    </div>
+  </div>
+</nav>
+
+<!-- ══════════════ LANDING ══════════════ -->
+<section id="landing">
+  <div class="landing-bg">
+    <div class="landing-blob b1"></div>
+    <div class="landing-blob b2"></div>
+  </div>
+  <div class="landing-inner">
+    <div class="landing-text">
+      <div class="tag">✦ Data Structures</div>
+      <h1 class="landing-title">Understand<br><em>Stacks & Queues</em><br>the Real-Life Way</h1>
+      <p class="landing-body">Learn two of the most fundamental data structures through buffet plates and real-world queues — with interactive visuals, animations, and a quiz to test your understanding.</p>
+      <div class="landing-actions">
+        <a class="btn btn-primary" href="#stack-section">Start Learning →</a>
+        <a class="btn btn-outline" href="#quiz-section">Take the Quiz</a>
+      </div>
+    </div>
+    <div class="landing-preview">
+      <div class="preview-card" id="preview-stack-card">
+        <div class="preview-label">🍽️ Stack — LIFO</div>
+        <div class="mini-stack" id="mini-stack"></div>
+      </div>
+      <div class="preview-card" id="preview-queue-card">
+        <div class="preview-label">🚶 Queue — FIFO</div>
+        <div class="mini-queue" id="mini-queue"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ STACK ══════════════ -->
+<section id="stack-section" class="section">
+  <div class="container">
+    <div style="margin-bottom:2.5rem">
+      <div class="section-tag">🍽️ Section 01</div>
+      <h2 class="section-title">The Stack<br><em class="serif" style="font-style:italic;font-size:.9em;color:var(--amber)">Like a buffet plate pile</em></h2>
+      <p class="section-sub">A stack works just like a stack of plates at a buffet. You always add and remove from the <strong>top only</strong>. The last plate you put on top is the first one you take off.</p>
+    </div>
+    <div class="viz-layout">
+      <!-- Left: Controls + Concept -->
+      <div class="viz-controls">
+        <div>
+          <p style="font-size:.8rem;color:var(--text3);letter-spacing:.06em;text-transform:uppercase;font-weight:600;margin-bottom:.7rem;">Actions</p>
+          <div class="control-group">
+            <button class="btn btn-primary" onclick="stackPush()">⊕ Push (Add Plate)</button>
+            <button class="btn btn-outline" id="stack-pop-btn" onclick="stackPop()">⊖ Pop (Remove Top)</button>
+          </div>
+        </div>
+        <div class="stack-state-display">
+          <strong>Current Stack State</strong>
+          <div id="stack-state-tags"></div>
+        </div>
+        <div class="stack-state-display">
+          <strong>Last Operation</strong>
+          <div id="stack-last-op" class="empty-tag">None yet</div>
+        </div>
+        <div class="concept-card">
+          <h3 style="color:var(--amber)">📌 Key Concepts</h3>
+          <ul class="concept-list">
+            <li><strong>LIFO</strong> — Last In, First Out</li>
+            <li><strong>Push</strong> — Add element to top</li>
+            <li><strong>Pop</strong> — Remove element from top</li>
+            <li><strong>Peek</strong> — View top without removing</li>
+            <li><strong>Use cases:</strong> Undo/redo, browser back, call stack</li>
+          </ul>
+          <div class="code-snippet">
+<span class="cm">// JavaScript Stack example</span>
+<span class="kw">const</span> stack = [];
+stack.<span class="fn">push</span>(<span style="color:#a8e6cf">'plate1'</span>); <span class="cm">// Push</span>
+<span class="kw">const</span> top = stack.<span class="fn">pop</span>();  <span class="cm">// Pop</span>
+          </div>
+        </div>
+      </div>
+      <!-- Right: Visualization -->
+      <div class="stack-stage">
+        <div class="lifo-badge">LIFO — Last In, First Out</div>
+        <div style="position:relative">
+          <!-- top arrow -->
+          <div style="text-align:center;font-size:.72rem;color:var(--amber);font-weight:600;letter-spacing:.06em;margin-bottom:.3rem;">← Push / Pop here (TOP)</div>
+          <div class="stack-arena" id="stack-arena"></div>
+          <div class="stack-base"></div>
+        </div>
+        <div class="stack-label" id="stack-count-label">Stack is empty</div>
+        <button class="btn btn-sm btn-outline" onclick="stackReset()">↺ Reset Stack</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ QUEUE ══════════════ -->
+<section id="queue-section" class="section">
+  <div class="container">
+    <div style="margin-bottom:2.5rem">
+      <div class="section-tag">🚶 Section 02</div>
+      <h2 class="section-title">The Queue<br><em class="serif" style="font-style:italic;font-size:.9em;color:var(--teal)">Like people standing in line</em></h2>
+      <p class="section-sub">A queue is like a line of people at a ticket counter. People join at the back and leave from the front. The <strong>first person who arrived</strong> is the first to be served.</p>
+    </div>
+    <div class="viz-layout">
+      <!-- Left: Controls + Concept -->
+      <div class="viz-controls">
+        <div>
+          <p style="font-size:.8rem;color:var(--text3);letter-spacing:.06em;text-transform:uppercase;font-weight:600;margin-bottom:.7rem;">Actions</p>
+          <div class="control-group">
+            <button class="btn btn-teal" onclick="queueEnqueue()">⊕ Enqueue (Join Line)</button>
+            <button class="btn btn-outline" id="queue-deq-btn" onclick="queueDequeue()">⊖ Dequeue (Leave Front)</button>
+          </div>
+        </div>
+        <div class="stack-state-display">
+          <strong>Queue State (front → rear)</strong>
+          <div id="queue-state-tags"></div>
+        </div>
+        <div class="stack-state-display">
+          <strong>Last Operation</strong>
+          <div id="queue-last-op" class="empty-tag">None yet</div>
+        </div>
+        <div class="concept-card teal">
+          <h3 style="color:var(--teal)">📌 Key Concepts</h3>
+          <ul class="concept-list teal">
+            <li><strong>FIFO</strong> — First In, First Out</li>
+            <li><strong>Enqueue</strong> — Add element to rear</li>
+            <li><strong>Dequeue</strong> — Remove element from front</li>
+            <li><strong>Front/Rear</strong> — Two ends tracked separately</li>
+            <li><strong>Use cases:</strong> Print queues, task scheduling, BFS</li>
+          </ul>
+          <div class="code-snippet">
+<span class="cm">// JavaScript Queue example</span>
+<span class="kw">const</span> queue = [];
+queue.<span class="fn">push</span>(<span style="color:#a8e6cf">'person1'</span>); <span class="cm">// Enqueue</span>
+<span class="kw">const</span> front = queue.<span class="fn">shift</span>(); <span class="cm">// Dequeue</span>
+          </div>
+        </div>
+      </div>
+      <!-- Right: Visualization -->
+      <div class="queue-stage">
+        <div class="fifo-badge">FIFO — First In, First Out</div>
+        <div style="width:100%;max-width:680px;position:relative;">
+          <div style="display:flex;justify-content:space-between;font-size:.7rem;font-weight:600;letter-spacing:.06em;color:var(--teal);padding:0 .5rem;margin-bottom:.3rem;text-transform:uppercase;">
+            <span>← Dequeue (FRONT)</span>
+            <span>Enqueue (REAR) →</span>
+          </div>
+          <div class="queue-track-wrap">
+            <div class="queue-track">
+              <div class="queue-road"></div>
+              <div class="queue-slots" id="queue-slots"></div>
+            </div>
+          </div>
+        </div>
+        <div class="stack-label" id="queue-count-label" style="color:var(--teal)">Queue is empty</div>
+        <button class="btn btn-sm btn-outline" onclick="queueReset()">↺ Reset Queue</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ COMPARISON ══════════════ -->
+<section id="comparison" class="section">
+  <div class="container">
+    <div style="margin-bottom:2rem">
+      <div class="section-tag" style="border-color:rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:rgba(255,255,255,.5);">⚖️ Section 03</div>
+      <h2 class="section-title" style="color:#fff">Stack vs Queue<br><em class="serif" style="font-style:italic;color:rgba(255,255,255,.4);font-size:.85em">Side by side</em></h2>
+    </div>
+    <div class="comp-vs">
+      <div class="comp-hero">
+        <span class="ch-icon">🍽️</span>
+        <h3>Stack</h3>
+        <p>Like a pile of plates — last plate placed is the first removed</p>
+        <div class="ch-tag"><span class="badge-lifo">LIFO</span></div>
+      </div>
+      <div class="comp-hero">
+        <span class="ch-icon">🚶</span>
+        <h3>Queue</h3>
+        <p>Like people in line — first to arrive is the first to be served</p>
+        <div class="ch-tag"><span class="badge-fifo">FIFO</span></div>
+      </div>
+    </div>
+    <table class="comp-table">
+      <thead>
+        <tr><th>Feature</th><th>Stack</th><th>Queue</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="feat">Principle</td><td class="stack-val"><span class="badge-lifo">LIFO</span></td><td class="queue-val"><span class="badge-fifo">FIFO</span></td></tr>
+        <tr><td class="feat">Real-life analogy</td><td class="stack-val">🍽️ Buffet plates</td><td class="queue-val">🚶 People in queue</td></tr>
+        <tr><td class="feat">Insert operation</td><td class="stack-val">Push → Top</td><td class="queue-val">Enqueue → Rear</td></tr>
+        <tr><td class="feat">Remove operation</td><td class="stack-val">Pop ← Top</td><td class="queue-val">Dequeue ← Front</td></tr>
+        <tr><td class="feat">Access point</td><td class="stack-val">One end (top)</td><td class="queue-val">Two ends (front + rear)</td></tr>
+        <tr><td class="feat">Overflow check</td><td class="stack-val">Top == max − 1</td><td class="queue-val">Rear == max − 1</td></tr>
+        <tr><td class="feat">Underflow check</td><td class="stack-val">Top == −1</td><td class="queue-val">Front == Rear</td></tr>
+        <tr><td class="feat">Common use cases</td><td class="stack-val">Undo, call stack, parsing</td><td class="queue-val">BFS, scheduling, print queue</td></tr>
+        <tr><td class="feat">Implementation</td><td class="stack-val">Array / Linked list</td><td class="queue-val">Array / Linked list</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ══════════════ QUIZ ══════════════ -->
+<section id="quiz-section" class="section">
+  <div class="container">
+    <div style="margin-bottom:2rem;text-align:center;">
+      <div class="section-tag" style="margin:0 auto 1rem;">🧪 Section 04</div>
+      <h2 class="section-title" style="text-align:center">Test Your Knowledge</h2>
+      <p class="section-sub" style="margin:0 auto;text-align:center">15 questions covering concepts, analogies, and real-world scenarios.</p>
+    </div>
+    <div class="quiz-wrapper">
+      <!-- Start screen -->
+      <div id="quiz-start" style="text-align:center;padding:2rem;">
+        <p style="font-size:3rem;margin-bottom:.8rem;">🧪</p>
+        <h3 class="serif" style="font-size:1.6rem;margin-bottom:.5rem;">Ready to be quizzed?</h3>
+        <p style="color:var(--text2);margin-bottom:1.5rem;font-size:.9rem;">15 questions · Instant feedback · See your score at the end</p>
+        <button class="btn btn-primary" onclick="startQuiz()">Begin Quiz →</button>
+      </div>
+      <!-- Quiz area -->
+      <div id="quiz-area" style="display:none;">
+        <div class="quiz-progress-wrap">
+          <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quiz-progress-fill" style="width:0%"></div></div>
+          <div class="quiz-meta"><span id="quiz-q-label">Question 1 of 15</span><span id="quiz-score-label">Score: 0</span></div>
+        </div>
+        <div class="quiz-card" id="quiz-card">
+          <div class="quiz-qnum" id="quiz-qnum">Question 1</div>
+          <div class="quiz-question" id="quiz-question"></div>
+          <div class="quiz-options" id="quiz-options"></div>
+          <div class="quiz-feedback" id="quiz-feedback"></div>
+          <div class="quiz-nav"><button class="btn btn-primary btn-sm" id="quiz-next-btn" style="display:none;" onclick="quizNext()">Next →</button></div>
+        </div>
+      </div>
+      <!-- Result -->
+      <div id="quiz-result" style="display:none;"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ FOOTER ══════════════ -->
+<footer>
+  <p>Made with ❤️ for learners everywhere · <strong>Stack &amp; Queue — Learn with Real-Life Visuals</strong></p>
+</footer>
+
+<script>
+/* ════════════════════════════════════
+   AUDIO ENGINE
+════════════════════════════════════ */
+let AC = null, soundOn = true;
+let bgmGain = null, bgmInterval = null;
+
+function initAudio() {
+  if (AC) return;
+  AC = new (window.AudioContext || window.webkitAudioContext)();
+  bgmGain = AC.createGain(); bgmGain.gain.value = 0.09;
+  bgmGain.connect(AC.destination);
+}
+
+function tn(freq, type, dur, vol = 0.1, delay = 0, dst) {
+  if (!AC || !soundOn) return;
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.connect(g); g.connect(dst || AC.destination);
+  o.type = type; o.frequency.value = freq;
+  const t = AC.currentTime + delay;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.015);
+  g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.start(t); o.stop(t + dur + 0.02);
+}
+
+function sfxPush()     { tn(320,'sine',.12,.15); tn(260,'sine',.08,.08,.06); }
+function sfxPop()      { tn(260,'sine',.1,.15); tn(200,'sine',.12,.1,.04); }
+function sfxEnqueue()  { tn(400,'sine',.1,.12); tn(500,'sine',.08,.1,.06); }
+function sfxDequeue()  { tn(350,'sine',.1,.12); tn(280,'sine',.08,.1,.04); }
+function sfxCorrect()  { [523,659,784].forEach((f,i)=>tn(f,'sine',.18,.12,i*.06)); }
+function sfxWrong()    { tn(180,'sawtooth',.18,.16); tn(140,'square',.14,.1,.08); }
+function sfxComplete() { [523,659,784,659,784,1047].forEach((f,i)=>tn(f,'sine',.22,.11,i*.08)); }
+
+const BGM = [261,293,261,220,196,220,261,293,329,293,261,220,196,174,196,220];
+let bgmIdx = 0;
+function startBGM() {
+  if (!AC || !soundOn) return; stopBGM();
+  bgmInterval = setInterval(() => {
+    tn(BGM[bgmIdx%BGM.length], 'sine', 0.35, 0.28, 0, bgmGain);
+    if (bgmIdx%8===0) tn(BGM[bgmIdx%BGM.length]/2,'sine',0.7,0.07,0,bgmGain);
+    bgmIdx++;
+  }, 380);
+}
+function stopBGM() { if (bgmInterval){clearInterval(bgmInterval);bgmInterval=null;} }
+function toggleSound() {
+  soundOn = !soundOn;
+  document.getElementById('sound-btn').textContent = soundOn ? '🔊' : '🔇';
+  if (soundOn && AC) { bgmGain.gain.value=0.09; startBGM(); } else stopBGM();
+}
+
+/* ════════════════════════════════════
+   THEME & SPEED
+════════════════════════════════════ */
+let dark = false;
+function toggleTheme() {
+  dark = !dark;
+  document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+  document.getElementById('theme-btn').textContent = dark ? '☀️' : '🌙';
+}
+function setSpeed(v) {
+  document.documentElement.style.setProperty('--speed', v);
+  document.getElementById('speed-label').textContent = v + '×';
+}
+
+/* ════════════════════════════════════
+   TOAST
+════════════════════════════════════ */
+let toastTO = null;
+function showToast(msg, type='info') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.background = type==='success'?'#2a8a7e':type==='error'?'#c94f5b':'#1a2744';
+  t.classList.add('show');
+  clearTimeout(toastTO);
+  toastTO = setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+/* ════════════════════════════════════
+   PLATE COLORS
+════════════════════════════════════ */
+const plateColors = [
+  {bg:'#e8d5b0',text:'#7a5c2a'},{bg:'#f0c8a0',text:'#8a4a1a'},
+  {bg:'#d4e8c8',text:'#3a6a2a'},{bg:'#c8d8f0',text:'#2a4a7a'},
+  {bg:'#f0d4c8',text:'#7a3a2a'},{bg:'#d8c8f0',text:'#4a2a7a'},
+  {bg:'#c8f0e0',text:'#1a6a4a'},{bg:'#f0e8c8',text:'#6a5a1a'},
+];
+let plateIdx = 0;
+function nextPlateColor() { return plateColors[plateIdx++ % plateColors.length]; }
+
+/* ════════════════════════════════════
+   STACK DATA & VIZ
+════════════════════════════════════ */
+let stackData = [];
+const MAX_STACK = 7;
+
+function stackPush() {
+  initAudio();
+  if (AC && AC.state==='suspended') AC.resume();
+  if (stackData.length >= MAX_STACK) { showToast('Stack Overflow! Max capacity reached.','error'); return; }
+  const label = `Plate ${stackData.length+1}`;
+  stackData.push(label);
+  renderStack();
+  document.getElementById('stack-last-op').innerHTML = `<span style="color:var(--amber)">PUSH</span> → "${label}" added to top`;
+  sfxPush();
+  updateStackState();
+}
+
+function stackPop() {
+  initAudio();
+  if (AC && AC.state==='suspended') AC.resume();
+  if (stackData.length === 0) { showToast('Stack Underflow! Nothing to pop.','error'); return; }
+  const arena = document.getElementById('stack-arena');
+  const topEl = arena.lastElementChild;
+  if (topEl) {
+    topEl.classList.remove('entering'); topEl.classList.add('leaving');
+    const removed = stackData.pop();
+    setTimeout(()=>{ topEl.remove(); renderStack(true); updateStackState(); }, 380/parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--speed')||1));
+    document.getElementById('stack-last-op').innerHTML = `<span style="color:var(--rose)">POP</span> → "${removed}" removed from top`;
+    sfxPop();
+  }
+  updateStackState();
+}
+
+function renderStack(skipLast=false) {
+  const arena = document.getElementById('stack-arena');
+  arena.innerHTML = '';
+  const displayData = skipLast ? stackData : stackData;
+  const width = 220;
+  displayData.forEach((label, i) => {
+    const el = document.createElement('div');
+    el.className = 'stack-plate' + (i===displayData.length-1 && !skipLast ? ' entering' : '');
+    const w = Math.max(100, width - i * 8);
+    const color = plateColors[i % plateColors.length];
+    el.style.cssText = `width:${w}px;background:${color.bg};color:${color.text};`;
+    el.innerHTML = `<div class="plate-shine"></div>${label}`;
+    arena.appendChild(el);
+  });
+  const cnt = stackData.length;
+  document.getElementById('stack-count-label').textContent = cnt===0?'Stack is empty':`${cnt} plate${cnt>1?'s':''} in stack — Top: "${stackData[cnt-1]}"`;
+  document.getElementById('stack-pop-btn').classList.toggle('btn-disabled', cnt===0);
+}
+
+function updateStackState() {
+  const el = document.getElementById('stack-state-tags');
+  if (stackData.length===0) { el.innerHTML='<span class="empty-tag">Empty</span>'; return; }
+  el.innerHTML = stackData.map((s,i)=>`<span class="state-tag">${s}${i===stackData.length-1?' ↑':''}${i===0?' (bottom)':''}</span>`).join('');
+}
+
+function stackReset() {
+  stackData = []; plateIdx = 0;
+  renderStack(); updateStackState();
+  document.getElementById('stack-last-op').innerHTML='<span class="empty-tag">None yet</span>';
+  showToast('Stack reset');
+}
+
+/* ════════════════════════════════════
+   QUEUE DATA & VIZ
+════════════════════════════════════ */
+let queueData = [];
+let queuePersonCount = 0;
+const MAX_QUEUE = 8;
+const PEOPLE = ['👩','👨','👧','👦','🧑','👱','🧔','👩‍🦱','👨‍🦳','🧒','👴','👵'];
+
+function queueEnqueue() {
+  initAudio();
+  if (AC && AC.state==='suspended') AC.resume();
+  if (queueData.length >= MAX_QUEUE) { showToast('Queue Full! Max capacity reached.','error'); return; }
+  queuePersonCount++;
+  const person = { id: queuePersonCount, emoji: PEOPLE[queuePersonCount%PEOPLE.length], label:`P${queuePersonCount}` };
+  queueData.push(person);
+  renderQueue();
+  document.getElementById('queue-last-op').innerHTML=`<span style="color:var(--teal)">ENQUEUE</span> → ${person.emoji} joined the rear`;
+  sfxEnqueue();
+  updateQueueState();
+}
+
+function queueDequeue() {
+  initAudio();
+  if (AC && AC.state==='suspended') AC.resume();
+  if (queueData.length===0) { showToast('Queue Empty! Nobody to dequeue.','error'); return; }
+  const slots = document.getElementById('queue-slots');
+  const firstEl = slots.firstElementChild;
+  if (firstEl) {
+    firstEl.classList.remove('entering'); firstEl.classList.add('leaving');
+    const removed = queueData.shift();
+    const speed = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--speed')||1);
+    setTimeout(()=>{ firstEl.remove(); updateQueueState(); }, 380/speed);
+    document.getElementById('queue-last-op').innerHTML=`<span style="color:var(--rose)">DEQUEUE</span> → ${removed.emoji} left from front`;
+    sfxDequeue();
+  }
+  updateQueueState();
+}
+
+function renderQueue() {
+  const slots = document.getElementById('queue-slots');
+  // Only add the last element (newly enqueued)
+  if (queueData.length===0) { slots.innerHTML=''; return; }
+  const last = queueData[queueData.length-1];
+  const el = document.createElement('div');
+  el.className = 'person-card entering';
+  el.id = `person-${last.id}`;
+  el.innerHTML = `<span class="person-emoji">${last.emoji}</span><span class="person-num">${last.label}</span>`;
+  slots.appendChild(el);
+  const cnt = queueData.length;
+  document.getElementById('queue-count-label').textContent=cnt===0?'Queue is empty':`${cnt} person${cnt>1?'s':''} in queue`;
+  document.getElementById('queue-deq-btn').classList.toggle('btn-disabled', cnt===0);
+}
+
+function updateQueueState() {
+  const el = document.getElementById('queue-state-tags');
+  const cnt = queueData.length;
+  if (cnt===0) { el.innerHTML='<span class="empty-tag">Empty</span>'; document.getElementById('queue-count-label').textContent='Queue is empty'; document.getElementById('queue-deq-btn').classList.add('btn-disabled'); return; }
+  el.innerHTML=queueData.map((p,i)=>`<span class="state-tag">${p.emoji}${i===0?' (front)':''}${i===cnt-1?' (rear)':''}</span>`).join('');
+  document.getElementById('queue-count-label').textContent=`${cnt} person${cnt>1?'s':''} in queue`;
+}
+
+function queueReset() {
+  queueData=[]; queuePersonCount=0;
+  document.getElementById('queue-slots').innerHTML='';
+  updateQueueState();
+  document.getElementById('queue-last-op').innerHTML='<span class="empty-tag">None yet</span>';
+  showToast('Queue reset');
+}
+
+/* ════════════════════════════════════
+   LANDING MINI PREVIEW ANIMATION
+════════════════════════════════════ */
+function animateMiniStack() {
+  const ms = document.getElementById('mini-stack');
+  const colors = ['#e8d5b0','#d4e8c8','#c8d8f0','#f0d4c8'];
+  const widths = [140,120,100,80,60];
+  ms.innerHTML='';
+  let i=0;
+  function addPlate() {
+    if (i>=5) { setTimeout(()=>{ms.innerHTML='';i=0;addPlate();},2000); return; }
+    const d=document.createElement('div');
+    d.style.cssText=`height:14px;width:${widths[i]}px;border-radius:4px;background:${colors[i%4]};border:1px solid rgba(0,0,0,.1);animation:miniStackIn .4s cubic-bezier(.34,1.56,.64,1) both;`;
+    ms.appendChild(d); i++;
+    setTimeout(addPlate, 600);
+  }
+  addPlate();
+}
+
+function animateMiniQueue() {
+  const mq = document.getElementById('mini-queue');
+  const people = ['👩','👨','👧','👦','🧑'];
+  let i=0;
+  function addPerson() {
+    if (i>=5) { setTimeout(()=>{mq.innerHTML='';i=0;addPerson();},2000); return; }
+    if (i>0) { const a=document.createElement('span'); a.textContent='→'; a.className='mini-arrow'; mq.appendChild(a); }
+    const s=document.createElement('span'); s.textContent=people[i]; s.className='mini-person'; s.style.animationDelay=(i*0.1)+'s'; mq.appendChild(s);
+    i++; setTimeout(addPerson,600);
+  }
+  addPerson();
+}
+
+/* ════════════════════════════════════
+   QUIZ DATA
+════════════════════════════════════ */
+const QUESTIONS = [
+  { q:"What does LIFO stand for?", opts:["Last In, First Out","Last In, First Over","Least Input First Output","Latest Input First Output"], ans:0, exp:"LIFO stands for Last In, First Out — the last element added is the first to be removed." },
+  { q:"Which real-world object best represents a Stack?", opts:["A queue of people at a bus stop","A pile of plates at a buffet","A printer queue","A conveyor belt"], ans:1, exp:"A pile of plates at a buffet is a perfect Stack analogy — you always add/remove from the top." },
+  { q:"You push A, B, C onto a stack in that order. What is popped first?", opts:["A","B","C","All at once"], ans:2, exp:"C is popped first because it was the last pushed. LIFO — Last In, First Out." },
+  { q:"Which operation adds an element to a Stack?", opts:["Enqueue","Dequeue","Pop","Push"], ans:3, exp:"Push adds an element to the top of the stack." },
+  { q:"Which operation removes an element from a Queue?", opts:["Pop","Push","Dequeue","Enqueue"], ans:2, exp:"Dequeue removes the element from the front of the queue." },
+  { q:"A printer receives 3 jobs: Doc1, Doc2, Doc3. Which prints first?", opts:["Doc3","Doc2","Doc1","Depends on priority"], ans:2, exp:"Doc1 prints first! Printers use a Queue (FIFO) — the first job submitted is the first printed." },
+  { q:"You're using your browser's back button. Which data structure does this use?", opts:["Queue","Tree","Stack","Graph"], ans:2, exp:"Browser history uses a Stack. Each page visited is pushed; pressing back pops the most recent one." },
+  { q:"What does FIFO stand for?", opts:["First Input Final Output","First In, First Out","Final In, First Out","Fast Input Fast Output"], ans:1, exp:"FIFO stands for First In, First Out — the first element added is the first to be removed." },
+  { q:"In a Stack, elements are removed from the:", opts:["Bottom","Middle","Top","Random position"], ans:2, exp:"In a Stack, both insertion (Push) and removal (Pop) happen at the TOP only." },
+  { q:"In a Queue, new elements are added at the:", opts:["Front","Top","Rear/Back","Middle"], ans:2, exp:"In a Queue, new elements join at the REAR (back). Removal happens at the FRONT." },
+  { q:"5 people join a queue: Alice, Bob, Carol, Dave, Eve. Who gets served 3rd?", opts:["Alice","Bob","Carol","Dave"], ans:2, exp:"Carol gets served 3rd. Queue is FIFO — Alice is 1st, Bob 2nd, Carol 3rd." },
+  { q:"Which of these is NOT an application of a Stack?", opts:["Undo feature in a text editor","Call stack in programming","Breadth-First Search (BFS)","Balanced parentheses checker"], ans:2, exp:"BFS (Breadth-First Search) uses a QUEUE, not a stack. DFS uses a stack." },
+  { q:"What happens when you try to Pop from an empty stack?", opts:["Nothing happens","Stack Overflow","Stack Underflow","It returns null always"], ans:2, exp:"Popping from an empty stack causes Stack Underflow — a common error condition to check for." },
+  { q:"A function calls another function, which calls another. The return order follows:", opts:["Queue — first function returns first","Stack — last function called returns first","Tree traversal order","Random order"], ans:1, exp:"The call stack is literally a Stack! The last function called finishes first and is popped off first." },
+  { q:"Which is TRUE about a Queue vs Stack?", opts:["Both use only one pointer","A Stack uses two ends; Queue uses one end","A Queue allows access from both ends; Stack from one only","Both can access elements from the middle"], ans:2, exp:"A Queue uses two pointers (front and rear). A Stack uses only one (top). This is a key structural difference." },
+];
+
+/* ════════════════════════════════════
+   QUIZ ENGINE
+════════════════════════════════════ */
+let quizQ = [], quizIdx = 0, quizScore = 0, quizAnswered = false;
+
+function startQuiz() {
+  initAudio(); if(AC&&AC.state==='suspended')AC.resume();
+  quizQ = shuffle([...QUESTIONS]);
+  quizIdx = 0; quizScore = 0; quizAnswered = false;
+  document.getElementById('quiz-start').style.display='none';
+  document.getElementById('quiz-result').style.display='none';
+  document.getElementById('quiz-area').style.display='block';
+  renderQuizQ();
+}
+
+function renderQuizQ() {
+  if (quizIdx >= quizQ.length) { showQuizResult(); return; }
+  const q = quizQ[quizIdx];
+  const pct = (quizIdx/quizQ.length)*100;
+  document.getElementById('quiz-progress-fill').style.width = pct+'%';
+  document.getElementById('quiz-q-label').textContent = `Question ${quizIdx+1} of ${quizQ.length}`;
+  document.getElementById('quiz-score-label').textContent = `Score: ${quizScore}`;
+  document.getElementById('quiz-qnum').textContent = `Question ${quizIdx+1}`;
+  document.getElementById('quiz-question').textContent = q.q;
+  document.getElementById('quiz-next-btn').style.display='none';
+  document.getElementById('quiz-feedback').className='quiz-feedback';
+  document.getElementById('quiz-feedback').style.display='none';
+  const card = document.getElementById('quiz-card');
+  card.className = 'quiz-card';
+
+  const opts = document.getElementById('quiz-options');
+  opts.innerHTML = '';
+  const letters = ['A','B','C','D'];
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'quiz-option';
+    btn.innerHTML = `<span class="opt-letter">${letters[i]}</span>${opt}`;
+    btn.onclick = () => selectAnswer(i, q, btn);
+    opts.appendChild(btn);
+  });
+  quizAnswered = false;
+}
+
+function selectAnswer(chosen, q, btn) {
+  if (quizAnswered) return;
+  quizAnswered = true;
+  const correct = chosen === q.ans;
+  const allBtns = document.querySelectorAll('#quiz-options .quiz-option');
+  const card = document.getElementById('quiz-card');
+  const fb = document.getElementById('quiz-feedback');
+
+  allBtns.forEach((b, i) => {
+    b.disabled = true;
+    if (i===q.ans) b.classList.add('correct-opt');
+    else if (b===btn && !correct) b.classList.add('wrong-opt');
+    else b.classList.add('revealed');
+  });
+
+  if (correct) {
+    quizScore++; sfxCorrect();
+    card.classList.add('correct');
+    fb.className='quiz-feedback correct-feed show';
+    fb.innerHTML='✅ <strong>Correct!</strong> ' + q.exp;
+  } else {
+    sfxWrong();
+    card.classList.add('wrong');
+    fb.className='quiz-feedback wrong-feed show';
+    fb.innerHTML='❌ <strong>Incorrect.</strong> ' + q.exp;
+  }
+  fb.style.display='block';
+  document.getElementById('quiz-score-label').textContent=`Score: ${quizScore}`;
+  document.getElementById('quiz-next-btn').style.display='inline-flex';
+}
+
+function quizNext() {
+  quizIdx++;
+  document.getElementById('quiz-card').style.animation='none';
+  setTimeout(()=>{ document.getElementById('quiz-card').style.animation=''; renderQuizQ(); },10);
+}
+
+function showQuizResult() {
+  document.getElementById('quiz-area').style.display='none';
+  document.getElementById('quiz-progress-fill').style.width='100%';
+  const total = quizQ.length, acc=Math.round((quizScore/total)*100);
+  sfxComplete();
+  if (acc>=80) launchConfetti();
+  const grades=[
+    {min:95,emoji:'🏆',grade:'Expert!',msg:'Outstanding! You have mastered Stacks and Queues.'},
+    {min:80,emoji:'🌟',grade:'Advanced!',msg:'Excellent understanding! Just a few more to master.'},
+    {min:60,emoji:'🎯',grade:'Proficient!',msg:'Good job! Review a few concepts to sharpen your skills.'},
+    {min:40,emoji:'📚',grade:'Learning!',msg:'A solid start! Re-read the sections and try again.'},
+    {min:0, emoji:'💡',grade:'Beginner',msg:'Keep practicing! Revisit the visualizations above.'},
+  ];
+  const g=grades.find(g=>acc>=g.min);
+  document.getElementById('quiz-result').innerHTML=`
+    <div class="quiz-result">
+      <span class="result-emoji">${g.emoji}</span>
+      <div class="result-score" style="color:var(--amber)">${quizScore}</div>
+      <div class="result-label">out of ${total} correct</div>
+      <div class="result-grade">${g.grade}</div>
+      <p class="result-msg">${g.msg}</p>
+      <div class="result-bars">
+        <div class="result-bar"><div class="rb-val" style="color:var(--teal)">${quizScore}</div><div class="rb-lbl">Correct</div></div>
+        <div class="result-bar"><div class="rb-val" style="color:var(--rose)">${total-quizScore}</div><div class="rb-lbl">Wrong</div></div>
+        <div class="result-bar"><div class="rb-val" style="color:var(--amber)">${acc}%</div><div class="rb-lbl">Accuracy</div></div>
+      </div>
+      <div style="display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="startQuiz()">🔄 Retry Quiz</button>
+        <a class="btn btn-outline" href="#stack-section">Revisit Stack</a>
+        <a class="btn btn-outline" href="#queue-section">Revisit Queue</a>
+      </div>
+    </div>`;
+  document.getElementById('quiz-result').style.display='block';
+}
+
+/* ════════════════════════════════════
+   CONFETTI
+════════════════════════════════════ */
+function launchConfetti() {
+  const colors=['#e07b2e','#2a8a7e','#c9a227','#c94f5b','#3db8aa'];
+  for(let i=0;i<80;i++){
+    const el=document.createElement('div'); el.className='cf-piece';
+    el.style.cssText=`left:${Math.random()*100}vw;background:${colors[i%5]};border-radius:${Math.random()>.5?'50%':'3px'};animation-duration:${2+Math.random()*2}s;animation-delay:${Math.random()*.8}s;opacity:.85;`;
+    document.body.appendChild(el); setTimeout(()=>el.remove(),5000);
+  }
+}
+
+/* ════════════════════════════════════
+   UTILS
+════════════════════════════════════ */
+function shuffle(arr){for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}return arr;}
+
+/* ════════════════════════════════════
+   INIT
+════════════════════════════════════ */
+window.addEventListener('DOMContentLoaded', () => {
+  renderStack(); updateStackState();
+  updateQueueState();
+  animateMiniStack(); animateMiniQueue();
+  // Nav active on scroll
+  const sections=['stack-section','queue-section','comparison','quiz-section'];
+  const observer=new IntersectionObserver(entries=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){
+        document.querySelectorAll('.nav-link').forEach(l=>l.classList.remove('active'));
+        const link=document.querySelector(`.nav-link[href="#${e.target.id}"]`);
+        if(link)link.classList.add('active');
+      }
+    });
+  },{threshold:.4});
+  sections.forEach(id=>{const el=document.getElementById(id);if(el)observer.observe(el);});
+});
+
+// Init audio on first interaction
+document.addEventListener('click',()=>{initAudio();if(AC&&AC.state==='suspended')AC.resume();startBGM();},{once:true});
+</script>
+</body>
+</html>
